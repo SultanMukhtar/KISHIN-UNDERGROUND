@@ -218,6 +218,17 @@ export function fmtWhen(iso: string | null | undefined): string | null {
   if (Number.isNaN(d.getTime())) return null;
   return `${DAY.format(d)}, ${TIME.format(d)}`;
 }
+/** "barusan" / "4 menit lalu" / "2 jam lalu"; lebih dari sehari → "Sab, 14 Nov, 20.30". */
+export function fmtAgo(iso: string | null | undefined, now = Date.now()): string | null {
+  if (!iso) return null;
+  const t = new Date(iso).getTime();
+  if (Number.isNaN(t)) return null;
+  const s = Math.max(0, Math.round((now - t) / 1000));
+  if (s < 60) return "barusan";
+  if (s < 3600) return `${Math.floor(s / 60)} menit lalu`;
+  if (s < 86400) return `${Math.floor(s / 3600)} jam lalu`;
+  return fmtWhen(iso);
+}
 export function fmtDate(iso: string | null | undefined): string | null {
   if (!iso) return null;
   const d = new Date(iso);

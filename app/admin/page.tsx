@@ -6,7 +6,8 @@ import { api } from "@/lib/api";
 import type { AdminData, Intent, Me, TabKey, TabProps } from "@/lib/adminTypes";
 import { loadAdmin } from "@/lib/data";
 import { isBye, isReady, matchCode, statusOf } from "@/lib/fight";
-import { settleMatch, yen } from "@/lib/betting";
+import { settleMatch, twinGroups, yen } from "@/lib/betting";
+import type { Bet, Match } from "@/lib/types";
 import FightersTab from "@/components/admin/FightersTab";
 import BracketTab from "@/components/admin/BracketTab";
 import BettingTab from "@/components/admin/BettingTab";
@@ -312,11 +313,21 @@ function Dashboard({ me }: { me: Me }) {
     const done = playable.filter((m) => m.winner_id).length;
     const live = data.matches.filter((m) => isReady(m) && statusOf(m) === "live");
     let owed = 0, slips = 0;
+    // taruhan kembar (nama, jagoan, nominal sama) yang masih bisa diberesin:
+    // fight-nya belum selesai (masih bisa dihapus) atau ada yang belum dibayar
+    let twinCount = 0;
+    let twinFirst: { g: Bet[]; m: Match } | null = null;
     for (const m of data.matches) {
       const c = settleMatch(m, data.bets.filter((b) => b.match_id === m.id));
       for (const b of c.bets) {
         const p = c.results.get(b.id)?.payout ?? 0;
         if (p > 0 && !b.paid_out) { owed += p; slips++; }
+      }
+      const fixable = !m.winner_id && statusOf(m) !== "cancelled";
+      for (const g of twinGroups(c.bets)) {
+        if (!fixable && !g.some((b) => (c.results.get(b.id)?.payout ?? 0) > 0 && !b.paid_out)) continue;
+        twinCount++;
+        twinFirst ??= { g, m };
       }
     }
     const unpaid = data.fighters.filter((f) => !f.paid).length;
@@ -325,6 +336,19 @@ function Dashboard({ me }: { me: Me }) {
     const now: NowItem[] = [];
     for (const m of live) {
       now.push({ key: "live" + m.id, tone: "live", text: `Fight ${matchCode(m.match_no)} lagi jalan: ${name(m.fighter1_id)} lawan ${name(m.fighter2_id)}`, action: "Catat hasil", tab: "bracket", intent: { matchId: m.id } });
+    }
+    if (twinFirst) {
+      const { g, m } = twinFirst;
+      now.push({
+        key: "twins",
+        tone: "warn",
+        text: twinCount === 1
+          ? `Taruhan ${g[0].bettor_name.trim()} ${yen(g[0].amount)} ke ${name(g[0].fighter_id)} kecatat ${g.length} kali di fight ${matchCode(m.match_no)}`
+          : `${twinCount} taruhan kecatat lebih dari sekali (nama, jagoan, dan nominal sama)`,
+        action: "Cek",
+        tab: "betting",
+        intent: { matchId: m.id },
+      });
     }
     // tandai dibayar cuma superadmin; admin lain cukup lihat daftarnya
     if (slips) now.push({ key: "owed", tone: "warn", text: `${slips} taruhan menang belum dibayar, total ${yen(owed)}`, action: isSuper ? "Bayar" : "Lihat", tab: "betting", intent: { view: "payouts" } });

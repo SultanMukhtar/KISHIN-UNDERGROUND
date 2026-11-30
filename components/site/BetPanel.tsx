@@ -3,9 +3,9 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Modal from "@/components/ui/Modal";
 import Stamp from "@/components/ui/Stamp";
 import { BetChip } from "@/components/ui/Chips";
-import { MAX_BET, betOutcome, multiplier, parseAmount, payout, slipCode, yen } from "@/lib/betting";
+import { MAX_BET, betOutcome, multiplier, parseAmount, payout, similarBets, slipCode, viaAccount, yen } from "@/lib/betting";
 import { times } from "@/lib/codes";
-import { bettingNote, bettingStateOf, fmtWhen, matchCode } from "@/lib/fight";
+import { bettingNote, bettingStateOf, fmtAgo, fmtWhen, matchCode } from "@/lib/fight";
 import { placeBet, type NewBet } from "@/lib/staff";
 import { sb } from "@/lib/supabase";
 import type { Me } from "@/lib/adminTypes";
@@ -39,11 +39,16 @@ export default function BetPanel({ m, f1, f2, pool, round, staff, onChanged, onC
 
   /* ---------- panitia: daftar transaksi fight ini ---------- */
   const [bets, setBets] = useState<Bet[] | null>(null);
-  const loadBets = useCallback(async () => {
-    if (!staff) return;
+  /** taruhan fight ini langsung dari database. null = gagal / bukan panitia */
+  const fetchBets = useCallback(async (): Promise<Bet[] | null> => {
+    if (!staff) return null;
     const { data, error } = await sb().from("bets").select("*").eq("match_id", m.id).order("created_at", { ascending: false });
-    if (!error) setBets((data ?? []) as Bet[]);
+    return error ? null : ((data ?? []) as Bet[]);
   }, [staff, m.id]);
+  const loadBets = useCallback(async () => {
+    const list = await fetchBets();
+    if (list) setBets(list);
+  }, [fetchBets]);
   useEffect(() => { loadBets(); }, [loadBets]);
 
   /* ---------- panitia: catat taruhan ---------- */
@@ -55,10 +60,14 @@ export default function BetPanel({ m, f1, f2, pool, round, staff, onChanged, onC
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState<NewBet | null>(null);
+  /** taruhan lain dari orang yang sama di fight ini, dicek ulang ke database waktu "Periksa dulu" */
+  const [dups, setDups] = useState<{ exact: Bet[]; others: Bet[] } | null>(null);
+  const [checking, setChecking] = useState(false);
   const sending = useRef(false);
 
-  function review(e: React.FormEvent) {
+  async function review(e: React.FormEvent) {
     e.preventDefault();
+    if (checking) return;
     const errs: Errors = {};
     const amt = parseAmount(amount);
     if (pick !== m.fighter1_id && pick !== m.fighter2_id) errs.pick = "Pilih jagoannya dulu.";
@@ -69,7 +78,14 @@ export default function BetPanel({ m, f1, f2, pool, round, staff, onChanged, onC
     setErrors(errs);
     if (Object.keys(errs).length || amt === null) return;
     // id dibuat sekali di sini: kirim ulang data yang sama gak bakal kecatat dobel
-    setDraft({ id: crypto.randomUUID(), match_id: m.id, bettor_name: bettor.trim(), bettor_account: account.trim() || null, fighter_id: pick, amount: amt });
+    const d: NewBet = { id: crypto.randomUUID(), match_id: m.id, bettor_name: bettor.trim(), bettor_account: account.trim() || null, fighter_id: pick, amount: amt };
+    // cek ulang ke database: bisa aja panitia lain baru nyatat taruhan yang sama
+    setChecking(true);
+    const fresh = await fetchBets();
+    setChecking(false);
+    if (fresh) setBets(fresh);
+    setDups(similarBets(fresh ?? bets ?? [], d));
+    setDraft(d);
     setStep("review");
   }
 
@@ -93,6 +109,7 @@ export default function BetPanel({ m, f1, f2, pool, round, staff, onChanged, onC
 
   function another() {
     setDraft(null);
+    setDups(null);
     setBettor("");
     setAccount("");
     setAmount("");
@@ -103,6 +120,27 @@ export default function BetPanel({ m, f1, f2, pool, round, staff, onChanged, onC
 
   const ownPool = draft ? (draft.fighter_id === m.fighter1_id ? p1 : p2) : 0;
   const otherPool = draft ? (draft.fighter_id === m.fighter1_id ? p2 : p1) : 0;
+
+  // waktu ngetik: orang yang sama udah pasang di fight ini?
+  const typed = staff && bets && step === "form"
+    ? similarBets(bets, { match_id: m.id, bettor_name: bettor, bettor_account: account, fighter_id: pick, amount: parseAmount(amount) ?? 0 })
+    : null;
+  const dupNote = (hits: { exact: Bet[]; others: Bet[] } | null, typedName: string) => {
+    const list = hits ? [...hits.exact, ...hits.others] : [];
+    if (!hits || !list.length) return null;
+    return (
+      <div className="dup-note" role="status">
+        <strong>{hits.exact.length ? "Kayaknya dobel: taruhan yang sama persis udah dicatat." : "Orang ini udah pasang di fight ini."}</strong>
+        <ul>
+          {list.map((b) => (
+            <li key={b.id} className={hits.exact.includes(b) ? "is-exact" : undefined}>
+              <span className="mono">{slipCode(b.id)}</span> {b.bettor_name.trim()}, {yen(b.amount)} ke {name(b.fighter_id)}{viaAccount(b, typedName) ? " (rekening sama)" : ""} · {fmtAgo(b.created_at)}
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  };
 
   return (
     <Modal onClose={onClose} labelledBy={uid + "t"} className="sheet sheet-bet">
@@ -185,7 +223,8 @@ export default function BetPanel({ m, f1, f2, pool, round, staff, onChanged, onC
                 aria-invalid={!!errors.amount || undefined} aria-describedby={errors.amount ? uid + "en" : undefined} />
               {errors.amount && <p className="field-err" id={uid + "en"} role="alert">{errors.amount}</p>}
 
-              <button type="submit" className="ink-btn is-solid">Periksa dulu</button>
+              {dupNote(typed, bettor)}
+              <button type="submit" className="ink-btn is-solid" disabled={checking}>{checking ? "Ngecek…" : "Periksa dulu"}</button>
             </form>
           ) : step === "review" && draft ? (
             <div className="betreview">
@@ -199,10 +238,11 @@ export default function BetPanel({ m, f1, f2, pool, round, staff, onChanged, onC
                   <dd>sekitar {yen(payout(draft.amount, ownPool + draft.amount, otherPool, m.house_cut))}, bisa berubah sampai taruhan ditutup</dd>
                 </div>
               </dl>
+              {dupNote(dups, draft.bettor_name)}
               {errors.form && <p className="field-err" role="alert">{errors.form}</p>}
               <div className="betactions">
                 <button type="button" className="ink-btn is-solid" onClick={confirm} disabled={busy}>
-                  {busy ? "Nyatat…" : "Catat taruhan"}
+                  {busy ? "Nyatat…" : dups?.exact.length ? "Tetap catat" : "Catat taruhan"}
                 </button>
                 <button type="button" className="ink-btn" onClick={() => setStep("form")} disabled={busy}>Ubah</button>
               </div>

@@ -378,6 +378,14 @@ label.btn:focus-within { outline: 3px solid var(--bone); outline-offset: 3px; }
   .view-switch { margin-bottom: 12px; }
 }
 
+/* ---------- taruhan dobel: pita peringatan di pinggir ---------- */
+.notice.warn { position: relative; border-left: 0; padding-left: 24px; }
+.notice.warn::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 8px; background: repeating-linear-gradient(-45deg, var(--blood-hot) 0 6px, transparent 6px 12px); }
+.dup-note { margin: 0 0 14px; }
+.dup-list { display: grid; gap: 4px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.35; color: var(--ash); overflow-wrap: anywhere; }
+.dup-list .is-exact { color: var(--bone); }
+.pill.dup, .admin .pill.dup { min-height: 0; margin-left: 4px; padding: 3px 6px 2px; font-size: 11px; color: var(--blood-hot); border-color: var(--blood-hot); vertical-align: 2px; }
+
 /* =====================================================================
    LOGO di panel & gerbang login
    ===================================================================== */

@@ -32,6 +32,56 @@ export const MAX_BET = 100_000_000;
 /** Kode slip yang dikasih ke bettor, misal TX-7F3A9C21. Dipakai buat ngecek taruhan sendiri. */
 export const slipCode = (betId: string) => "TX-" + betId.replace(/-/g, "").slice(0, 8).toUpperCase();
 
+/* ---------- taruhan dobel ---------- */
+
+/** Nama buat dibandingin: spasi dirapikan, huruf kecil. "  Budi  SANTOSO " → "budi santoso". */
+export const bettorKey = (s: string | null | undefined) => (s ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+/** Rekening / Yentag buat dibandingin. Isian asal kayak "-" atau "0" gak dihitung. */
+const accountKey = (s: string | null | undefined) => {
+  const k = bettorKey(s);
+  return k.replace(/[^a-z0-9]/g, "").length >= 3 ? k : "";
+};
+
+export type BetDraft = Pick<Bet, "match_id" | "bettor_name" | "bettor_account" | "fighter_id" | "amount">;
+
+/**
+ * Taruhan yang udah ada di fight yang sama dari orang yang sama (nama sama, atau rekening / Yentag sama).
+ * - `exact`: jagoan dan nominal juga sama → kemungkinan besar kecatat dua kali
+ * - `others`: jagoan atau nominal beda → bisa nambah taruhan, bisa juga salah catat
+ * `skipId` = id isian yang lagi dikirim: kirim ulang isian yang sama bukan dobel.
+ */
+export function similarBets(existing: readonly Bet[], d: BetDraft, skipId?: string | null): { exact: Bet[]; others: Bet[] } {
+  const name = bettorKey(d.bettor_name);
+  const acct = accountKey(d.bettor_account);
+  const exact: Bet[] = [];
+  const others: Bet[] = [];
+  if (!name && !acct) return { exact, others };
+  for (const b of existing) {
+    if (b.match_id !== d.match_id || b.id === skipId) continue;
+    const samePerson = (!!name && bettorKey(b.bettor_name) === name) || (!!acct && accountKey(b.bettor_account) === acct);
+    if (!samePerson) continue;
+    (b.fighter_id === d.fighter_id && b.amount === d.amount ? exact : others).push(b);
+  }
+  return { exact: exact.sort(byTime), others: others.sort(byTime) };
+}
+
+/** Ketemunya lewat rekening / Yentag, bukan nama (namanya beda)? Buat keterangan di peringatan. */
+export const viaAccount = (b: Pick<Bet, "bettor_name">, typedName: string) => bettorKey(b.bettor_name) !== bettorKey(typedName);
+
+/** Taruhan kembar yang udah tercatat: fight, nama, jagoan, dan nominal sama. Tiap kelompok urut dari yang paling lama dicatat. */
+export function twinGroups(bets: readonly Bet[]): Bet[][] {
+  const groups = new Map<string, Bet[]>();
+  for (const b of bets) {
+    const k = `${b.match_id}|${bettorKey(b.bettor_name)}|${b.fighter_id}|${b.amount}`;
+    const g = groups.get(k);
+    if (g) g.push(b);
+    else groups.set(k, [b]);
+  }
+  return [...groups.values()].filter((g) => g.length > 1).map((g) => g.sort(byTime));
+}
+
+const byTime = (x: Bet, y: Bet) => x.created_at.localeCompare(y.created_at);
+
 export type BetOutcome = { status: "Menang" | "Kalah" | "Menunggu" | "Batal"; payout: number };
 
 const cancelled = (m: Match) => !m.winner_id && m.status === "cancelled";
