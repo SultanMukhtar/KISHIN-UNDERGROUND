@@ -47,7 +47,8 @@ export default function Podium({ first, second, third, winsOf, tournamentName, h
                   <Mugshot name={f.name} url={f.photo_url} size="xl" />
                 </button>
               ) : (
-                <span className="pod-unknown" aria-hidden="true">?</span>
+                // belum ada juara: siluet dengan tanda tanya, di bingkai 3:4 yang sama
+                <Mugshot size="xl" empty="ghost" />
               )}
               {rank === 1 && f && (
                 <Stamp tone="red" tilt={-8} slam className="pod-winner" key={f.id}>

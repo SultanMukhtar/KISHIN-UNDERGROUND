@@ -622,13 +622,15 @@ img { max-width: 100%; }
    JUARA: foto tahanan + papan nama
    ===================================================================== */
 
-.podium { display: grid; grid-template-columns: 1fr 1.22fr 1fr; align-items: end; gap: clamp(18px, 3vw, 44px); margin: 0; padding: 0; list-style: none; position: relative; z-index: 1; }
+.podium { display: grid; grid-template-columns: 1fr 1.22fr 1fr; align-items: end; gap: clamp(18px, 3vw, 44px); max-width: 1000px; margin: 0 auto; padding: 0; list-style: none; position: relative; z-index: 1; }
+/* belum ada juara: podium lebih ringkas, biar gak makan layar pertama */
+.podium.is-pending { max-width: 820px; }
 .pod-1 { order: 2; }
 .pod-2 { order: 1; }
 .pod-3 { order: 3; }
 .pod-frame {
   position: relative;
-  aspect-ratio: 9 / 10;
+  aspect-ratio: 3 / 4;   /* sama dengan foto fighter */
   overflow: hidden;
   background:
     repeating-linear-gradient(to bottom, transparent 0 21px, rgba(214, 210, 200, 0.16) 21px 22px),
@@ -636,12 +638,25 @@ img { max-width: 100%; }
     var(--soot);
   border: 1px solid var(--line-2);
 }
-/* foto 3:4 berdiri di dasar bingkai, di tengah */
-.pod-frame .mug { position: absolute; bottom: 0; left: 50%; width: auto; height: 91%; aspect-ratio: 3 / 4; translate: -50% 0; }
+/* foto 3:4 ngisi penuh bingkainya */
+.pod-frame .mug { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* penggaris tinggi badan di pinggir kiri, kayak foto tahanan */
+.pod-chart {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 16px;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(to bottom, rgba(214, 210, 200, 0.75) 0 2px, transparent 2px 56px) 0 0 / 16px 100% no-repeat,
+    repeating-linear-gradient(to bottom, rgba(214, 210, 200, 0.45) 0 1px, transparent 1px 11px) 0 0 / 8px 100% no-repeat;
+}
 .pod-1 .pod-frame { border-color: var(--bone); }
-.podium.is-pending .pod-frame { aspect-ratio: 16 / 7; }
-.podium.is-pending .pod-unknown { font-size: clamp(54px, 6vw, 84px); }
-.pod-unknown { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--f-sans); font-stretch: 62%; font-weight: 900; font-size: clamp(90px, 12vw, 180px); color: #2b2926; }
+/* belum ada juara: siluet abu di depan papan tinggi badan */
+.pod.is-empty .mug { background: transparent; box-shadow: none; }
+.pod.is-empty .mug::after { display: none; }
 .pod-seal { position: absolute; top: 12px; right: 12px; z-index: 2; font-size: clamp(30px, 3vw, 42px); }
 .placard {
   position: relative;
@@ -934,8 +949,9 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--blood); 
   .poster-bar { display: none; }
   .board-search { flex: 1 1 100%; }
   .podium { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .pod-1 { order: 0; grid-column: 1 / -1; }
-  .pod-1 .pod-frame { aspect-ratio: 5 / 4; }
+  /* juara 1 di atas, di tengah; 2 & 3 berdampingan di bawahnya */
+  .pod-1 { order: 0; grid-column: 1 / -1; justify-self: center; width: min(72%, 270px); }
+  .podium.is-pending .pod-1 { width: min(60%, 220px); }
   .pod-2, .pod-3 { order: 1; }
   .placard { margin-inline: 4%; padding-inline: 8px; }
   .gate-form { padding: 24px 18px 20px; }

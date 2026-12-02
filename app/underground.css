@@ -767,8 +767,7 @@ button.slip:hover, button.slip:focus-visible { background: rgba(214, 210, 200, 0
    JUARA
    ===================================================================== */
 
-.pod-open { position: absolute; bottom: 0; left: 50%; height: 91%; aspect-ratio: 3 / 4; translate: -50% 0; padding: 0; border: 0; background: none; cursor: pointer; }
-.pod-frame .pod-open .mug { inset: 0; width: 100%; height: 100%; translate: none; }
+.pod-open { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; }
 .pod-open:hover .mug img { transform: scale(1.05); }
 .pod-frame { transition: border-color 0.18s; }
 .pod:hover .pod-frame { border-color: var(--blood-hot); }
@@ -922,7 +921,7 @@ button.slip:hover, button.slip:focus-visible { background: rgba(214, 210, 200, 0
 .spon-math .is-total dt { font: 800 13px/1.2 var(--f-stencil); letter-spacing: 0.12em; text-transform: uppercase; color: var(--bg); }
 .spon-math .is-total dd { font-size: 32px; color: var(--blood); }
 .spon-math-link { justify-self: end; font-weight: 700; font-size: 14px; color: var(--bg); white-space: nowrap; text-decoration: underline 2px var(--blood); text-underline-offset: 3px; }
-.spon-math-link::after { content: " \2192"; }
+.spon-math-link::after { content: " \2191"; }   /* Juara ada di atas bagian sponsor */
 .spon-math-link:hover { color: var(--blood); }
 
 @media (max-width: 1060px) {
