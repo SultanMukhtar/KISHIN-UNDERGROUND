@@ -378,8 +378,6 @@ html[data-boot="skip"] .site .hero-beam, html[data-boot="skip"] .site .lamp-bulb
 /* footer */
 .foot-brand { display: flex; align-items: center; gap: 18px; }
 .foot-logo { width: 92px; flex: none; transform: rotate(-7deg); filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.5)); }
-/* struk hitungan hadiah: logo tinta di kepala struk */
-.receipt .logo-ink { display: block; width: 52px; height: 52px; margin: 0 auto 8px; }
 
 /* =====================================================================
    TICKER
@@ -595,7 +593,7 @@ button.pn.is-lose:not(:disabled):hover { text-decoration: line-through; }
 .bk-label { font: 800 12px/1 var(--f-stencil); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ash); }
 .bk-top .chip { margin-left: auto; }
 .bk-rows { display: grid; gap: 6px; }
-.bk-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 10px; transition: opacity 0.5s; }
+.bk-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 10px; transition: opacity 0.5s; }
 .bk-who { min-width: 0; }
 .bk-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-stretch: 72%; font-weight: 800; font-size: 18px; line-height: 1.05; text-transform: uppercase; }
 .bk-code { display: block; margin-top: 3px; font: 700 12px/1 var(--f-stencil); letter-spacing: 0.09em; color: var(--ash); }
@@ -769,8 +767,8 @@ button.slip:hover, button.slip:focus-visible { background: rgba(214, 210, 200, 0
    JUARA
    ===================================================================== */
 
-.pod-open { position: absolute; inset: 9% 12% 0; padding: 0; border: 0; background: none; cursor: pointer; }
-.pod-frame .pod-open .mug { inset: 0; }
+.pod-open { position: absolute; bottom: 0; left: 50%; height: 91%; aspect-ratio: 3 / 4; translate: -50% 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.pod-frame .pod-open .mug { inset: 0; width: 100%; height: 100%; translate: none; }
 .pod-open:hover .mug img { transform: scale(1.05); }
 .pod-frame { transition: border-color 0.18s; }
 .pod:hover .pod-frame { border-color: var(--blood-hot); }
@@ -792,55 +790,87 @@ button.slip:hover, button.slip:focus-visible { background: rgba(214, 210, 200, 0
 .past-rest { font-size: 14px; color: var(--ash); white-space: pre-wrap; }
 
 /* =====================================================================
-   SPONSOR: flyer ditempel di tembok, yang nyumbang paling gede paling besar.
-   Lebar flyer pakai "unit" kolom: w1 = 1 kolom, w2 = 2 kolom. Baris terakhir rata tengah,
-   jadi 1-2 sponsor tetap kelihatan sengaja ditempel, bukan tembok kosong.
+   SPONSOR: makin gede sumbangannya, makin gede panggungnya.
+   Pita nama sponsor → panggung sponsor utama (foto 3:4 disorot lampu, nama raksasa)
+   → papan kertas sponsor berikutnya → tiket kecil → "juga mendukung" → hitungan hadiah.
    ===================================================================== */
 
-.spon-board { --cols: 2; --gx: clamp(14px, 2.4vw, 30px); --gy: clamp(26px, 3.4vw, 42px); }
-.spon-wall { --u: calc((100% - (var(--cols) - 1) * var(--gx)) / var(--cols)); display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: var(--gy) var(--gx); margin: 0; padding: 8px 0 0; list-style: none; }
-.spon-wall > li { min-width: 0; }
-.spon-wall > .w1 { flex: 0 0 var(--u); }
-.spon-wall > .w2 { flex: 0 0 calc(var(--u) * 2 + var(--gx)); }
+.spon-board { --gx: clamp(16px, 2.6vw, 34px); --gy: clamp(26px, 3.4vw, 42px); }
 
-.spon {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: 26px 14px 16px;
-  color: var(--bg);
-  background: url(/tex/paper.svg) 0 0 / 420px, var(--paper);
-  transform: rotate(var(--tilt, 0deg));
+/* pita nama sponsor, kayak papan LED di pinggir ring */
+.spon-band-wrap { overflow: hidden; padding: 14px 0 12px; margin: 0 0 clamp(6px, 1.6vw, 18px); }
+.spon-band { position: relative; width: 104%; margin-left: -2%; overflow: hidden; background: var(--blood); border-block: 3px solid var(--bg); box-shadow: 0 0 0 1px rgba(200, 32, 43, 0.55), 0 14px 30px rgba(0, 0, 0, 0.45); transform: rotate(-1.2deg); }
+.spon-band-track { display: flex; width: max-content; animation: ticker var(--dur, 40s) linear infinite; }
+.spon-band-lap { display: flex; flex: none; margin: 0; padding: 0; list-style: none; }
+.spon-band-lap li { display: flex; align-items: center; gap: 0.7em; padding: 0.42em 0 0.32em 0.7em; font: 800 clamp(20px, 2.6vw, 32px)/1 var(--f-stencil); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; color: var(--paper); }
+.spon-band-lap li::after { content: ""; flex: none; width: 1.3em; height: 1.3em; background: url(/brand/underground-sticker-160.webp) center / contain no-repeat; transform: rotate(-8deg); }
+
+/* foto sponsor: selalu 3:4, kalau kepanjangan dipotong bagian bawahnya dulu */
+.spon-photo { position: relative; display: block; aspect-ratio: 3 / 4; overflow: hidden; background: var(--soot-2); }
+.spon-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; filter: grayscale(1) contrast(1.12) brightness(1.04); }
+/* belum ada foto: cap inisial tinta merah di kertas */
+.spon-photo.is-seal { display: grid; place-items: center; background: url(/tex/paper.svg) 0 0 / 420px, var(--paper); container-type: inline-size; }
+.spon-seal { display: grid; place-items: center; width: 78%; aspect-ratio: 1; border: 6px double var(--blood); border-radius: 50%; color: var(--blood); transform: rotate(-9deg); -webkit-mask: url(/tex/distress-light.svg) 0 0 / 170px; mask: url(/tex/distress-light.svg) 0 0 / 170px; }
+.spon-seal b { font: 800 40px/1 var(--f-stencil); font-size: clamp(16px, 15cqw, 92px); letter-spacing: 0.04em; }
+
+/* ---------- sponsor utama: panggung sendiri ---------- */
+.spon-lead { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: center; gap: clamp(30px, 5vw, 76px); padding: clamp(30px, 4vw, 56px) clamp(0px, 2vw, 28px) clamp(38px, 5vw, 64px); }
+/* lampu sorot dari atas, jatuh ke foto */
+.spon-lead::before { content: ""; position: absolute; z-index: -1; inset: -8% -4% 0; background: radial-gradient(ellipse 36% 72% at 23% 24%, rgba(255, 246, 226, 0.17), rgba(255, 246, 226, 0.05) 46%, transparent 72%); pointer-events: none; }
+.spon-lead-photo { position: relative; justify-self: center; width: min(100%, 360px); margin: 0; transform: rotate(var(--tilt, -2deg)); box-shadow: 0 0 0 7px var(--paper), 0 0 0 8px rgba(10, 10, 10, 0.4), 0 30px 46px rgba(0, 0, 0, 0.6); }
+.spon-lead-tape { z-index: 2; top: -16px; left: 50%; width: 112px; height: 28px; margin-left: -56px; transform: rotate(-4deg); }
+.spon-lead-stamp { position: absolute; z-index: 3; right: -20px; bottom: 26px; padding: 8px 12px 7px; border-width: 5px; font-size: 16px; background: var(--paper); }
+.spon-kicker { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; font: 800 16px/1 var(--f-stencil); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ash); }
+.spon-kicker::before { content: ""; flex: none; width: 34px; height: 4px; background: var(--blood-hot); }
+.spon-lead-name {
+  margin: 0;
+  font-family: var(--f-sans);
+  font-stretch: 62%;
+  font-weight: 900;
+  font-size: clamp(56px, 8.6vw, 136px);
+  line-height: 0.84;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  color: transparent;
+  background: radial-gradient(ellipse 72% 160% at 28% -20%, #FFFCF3 0%, #E4DFD3 30%, #B7B2A8 58%, #8A867E 82%, #6F6B64 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-mask: url(/tex/distress-light.svg) 0 0 / 240px;
+  mask: url(/tex/distress-light.svg) 0 0 / 240px;
+  padding-bottom: 0.05em;
 }
-.spon-tape { top: 4px; left: 50%; width: 84px; height: 24px; margin-left: -42px; transform: rotate(-3deg); }
-.spon-body { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.spon-lead-name.is-long { font-size: clamp(44px, 6vw, 96px); }
+.spon-lead-amount { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 18px; margin: clamp(18px, 2.4vw, 28px) 0 0; padding-top: 14px; border-top: 2px solid var(--line-2); }
+.spon-lead-amount span { font: 800 15px/1 var(--f-stencil); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ash); }
+.spon-lead-amount b { font: 800 clamp(38px, 4.8vw, 68px)/1 var(--f-stencil); letter-spacing: 0.02em; font-variant-numeric: tabular-nums; color: var(--blood-hot); }
+.spon-lead .spon-share { margin-top: 14px; }
+.spon-lead .spon-bar { height: 8px; background: rgba(214, 210, 200, 0.12); }
+.spon-lead .spon-bar i { background: var(--bone); }
+.spon-lead .spon-pct { font-size: 13px; color: var(--ash); }
 
-/* logo dicetak di kertas: utuh, abu-abu, kontras secukupnya (logo gelap gak jadi kotak hitam) */
-.spon-logo { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; padding: 9%; overflow: hidden; background: rgba(10, 10, 10, 0.035); box-shadow: inset 0 0 0 1px rgba(10, 10, 10, 0.2); container-type: inline-size; }
-.spon-logo img { display: block; width: 100%; height: 100%; object-fit: contain; filter: grayscale(1) brightness(1.08) contrast(1.25); mix-blend-mode: multiply; }   /* latar abu terang jadi putih, beda gelap tipis di logo gelap tetap kelihatan */
-.spon-logo::after { content: ""; position: absolute; inset: 0; background: url(/tex/paper.svg) 0 0 / 420px; mix-blend-mode: multiply; opacity: 0.45; pointer-events: none; }
-/* belum ada logo: cap inisial tinta merah */
-.spon-logo.is-seal { background: none; box-shadow: none; }
-.spon-logo.is-seal::after { display: none; }
-.spon-seal {
-  display: grid;
-  place-items: center;
-  height: 96%;
-  aspect-ratio: 1;
-  border: 6px double var(--blood);
-  border-radius: 50%;
-  color: var(--blood);
-  transform: rotate(-9deg);
-  -webkit-mask: url(/tex/distress-light.svg) 0 0 / 170px;
-  mask: url(/tex/distress-light.svg) 0 0 / 170px;
-}
-.spon-seal b { font: 800 40px/1 var(--f-stencil); font-size: clamp(20px, 16cqw, 92px); letter-spacing: 0.04em; }
-
-.spon-name { margin: 12px 0 8px; font-family: var(--f-sans); font-stretch: 62%; font-weight: 900; font-size: clamp(22px, 2.2vw, 30px); line-height: 0.95; text-transform: uppercase; overflow-wrap: anywhere; }
-.spon-amount { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; margin: auto 0 0; padding-top: 8px; border-top: 2px solid var(--bg); }   /* nempel di bawah: sejajar antar kartu */
+/* ---------- sponsor berikutnya: papan kertas, foto 3:4 di kiri ---------- */
+.spon-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gy) var(--gx); margin: clamp(8px, 2vw, 22px) 0 0; padding: 0; list-style: none; }
+.spon-cards > li { flex: 0 1 calc(50% - var(--gx) / 2); min-width: 0; }
+.spon-cards.is-solo > li { flex-basis: min(100%, 640px); }
+.spon-card { position: relative; display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 0 clamp(14px, 2vw, 24px); height: 100%; padding: 30px clamp(14px, 2vw, 24px) 20px; color: var(--bg); background: url(/tex/paper.svg) 0 0 / 420px, var(--paper); transform: rotate(var(--tilt, 0deg)); }
+.spon-tape { top: 6px; left: 50%; width: 84px; height: 24px; margin-left: -42px; transform: rotate(-3deg); }
+.spon-card .spon-photo { align-self: start; background: rgba(10, 10, 10, 0.05); box-shadow: inset 0 0 0 1px rgba(10, 10, 10, 0.22); }
+.spon-card .spon-photo img { mix-blend-mode: multiply; filter: grayscale(1) brightness(1.06) contrast(1.22); }   /* dicetak di kertas */
+.spon-card .spon-photo::after { content: ""; position: absolute; inset: 0; background: url(/tex/paper.svg) 0 0 / 420px; mix-blend-mode: multiply; opacity: 0.4; pointer-events: none; }
+.spon-card .spon-photo.is-seal { background: rgba(10, 10, 10, 0.035); }
+.spon-card .spon-photo.is-seal::after { display: none; }
+.spon-body { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.spon-card .spon-amount { margin-top: 6px; }
+.spon-card .spon-kicker { margin: 2px 0 10px; font-size: 13px; color: var(--ink-soft); }
+.spon-card .spon-kicker::before { width: 24px; height: 3px; background: var(--blood); }
+.spon-name { margin: 0 0 12px; font-family: var(--f-sans); font-stretch: 62%; font-weight: 900; font-size: clamp(34px, 3.8vw, 56px); line-height: 0.86; text-transform: uppercase; overflow-wrap: anywhere; }
+.spon-name.is-long { font-size: clamp(28px, 2.9vw, 42px); }
+.spon-cards.is-solo .spon-name { font-size: clamp(38px, 5vw, 70px); }
+.spon-cards.is-solo .spon-name.is-long { font-size: clamp(30px, 3.6vw, 52px); }
+.spon-amount { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; margin: auto 0 0; padding-top: 8px; border-top: 2px solid var(--bg); }   /* nempel di bawah: sejajar antar papan */
 .spon-amount span { font: 800 13px/1 var(--f-stencil); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); }
-.spon-amount b { font: 800 clamp(20px, 2vw, 26px)/1 var(--f-stencil); letter-spacing: 0.02em; color: var(--blood); }
+.spon-amount b { font: 800 clamp(24px, 2.4vw, 34px)/1 var(--f-stencil); letter-spacing: 0.02em; color: var(--blood); }
 .spon-amount.is-kind span { color: var(--bg); }
 
 /* porsi dari total uang sponsor */
@@ -850,44 +880,11 @@ button.slip:hover, button.slip:focus-visible { background: rgba(214, 210, 200, 0
 .site.is-booted .rv[data-in] .spon-bar i { transform: none; }
 .spon-pct { font: 700 12px/1 var(--f-stencil); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
 
-/* sponsor utama: flyer dua kolom, logo kiri */
-.spon.is-wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 0 22px; align-items: stretch; padding: 30px 22px 20px; }
-.spon.is-wide .spon-logo { align-self: start; aspect-ratio: 1; }
-.spon.is-lead .spon-name { margin: 14px 0 12px; font-size: clamp(30px, 3.3vw, 48px); line-height: 0.9; }
-.spon.is-lead .spon-amount b { font-size: clamp(26px, 2.7vw, 38px); }
-.spon-stamp { align-self: flex-start; margin-top: 2px; padding: 6px 10px 5px; border-width: 5px; font-size: 13px; }
-
-/* struk hitungan hadiah: uang sponsor kelihatan nyambung ke hadiah juara */
-.receipt {
-  position: relative;
-  height: 100%;
-  padding: 18px 16px 28px;
-  color: var(--bg);
-  background: url(/tex/paper.svg) 0 0 / 420px, #EFEBE1;
-  transform: rotate(-0.8deg);
-  container-type: inline-size;
-}
-.receipt-head { margin: 0 0 12px; padding-bottom: 10px; border-bottom: 2px dashed rgba(10, 10, 10, 0.45); font: 800 15px/1 var(--f-stencil); letter-spacing: 0.14em; text-align: center; text-transform: uppercase; }
-.receipt dl { display: grid; gap: 10px; margin: 0; }
-.receipt dl > div { display: grid; gap: 3px; }
-.receipt dt { font-size: 13px; font-weight: 600; line-height: 1.2; color: var(--ink-soft); }
-.receipt dd { margin: 0; font: 800 20px/1 var(--f-stencil); letter-spacing: 0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.receipt .is-cut dd { color: var(--ink-soft); }
-.receipt .is-total { margin-top: 2px; padding-top: 12px; border-top: 2px dashed rgba(10, 10, 10, 0.45); }
-.receipt .is-total dt { font: 800 14px/1 var(--f-stencil); letter-spacing: 0.12em; text-transform: uppercase; color: var(--bg); }
-.receipt .is-total dd { font-size: 30px; color: var(--blood); }
-.receipt-link { display: inline-block; margin-top: 16px; font-weight: 700; font-size: 14px; color: var(--bg); text-decoration: underline 2px var(--blood); text-underline-offset: 3px; }
-.receipt-link::after { content: " \2192"; }
-.receipt-link:hover { color: var(--blood); }
-@container (min-width: 300px) {
-  .receipt dl > div { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 12px; }
-}
-
 /* sponsor kecil (setelah 5 terbesar): tiket ringkas */
 .spon-stubs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 14px var(--gx); margin: var(--gy) 0 0; padding: 0; list-style: none; }
 .spon-stub {
   display: grid;
-  grid-template-columns: 46px minmax(0, 1fr) auto;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
   padding: 10px 14px 10px 10px;
@@ -895,8 +892,8 @@ button.slip:hover, button.slip:focus-visible { background: rgba(214, 210, 200, 0
   background: url(/tex/paper.svg) 0 0 / 420px, var(--paper);
   border-left: 6px solid var(--bg);
 }
-.spon-stub .spon-logo { width: 46px; aspect-ratio: 1; padding: 4px; }
-.spon-stub-mark { display: grid; place-items: center; width: 46px; aspect-ratio: 1; border: 3px double var(--blood); border-radius: 50%; color: var(--blood); font: 800 14px/1 var(--f-stencil); letter-spacing: 0.02em; transform: rotate(-8deg); }
+.spon-stub .spon-photo { width: 40px; }
+.spon-stub-mark { display: grid; place-items: center; width: 40px; aspect-ratio: 1; border: 3px double var(--blood); border-radius: 50%; color: var(--blood); font: 800 13px/1 var(--f-stencil); letter-spacing: 0.02em; transform: rotate(-8deg); }
 .spon-stub-name { margin: 0; min-width: 0; font-family: var(--f-sans); font-stretch: 66%; font-weight: 900; font-size: 19px; line-height: 1; text-transform: uppercase; overflow-wrap: anywhere; }
 .spon-stub-amount { display: grid; justify-items: end; gap: 4px; }
 .spon-stub-amount b { font: 800 19px/1 var(--f-stencil); letter-spacing: 0.02em; color: var(--blood); white-space: nowrap; }
@@ -907,25 +904,55 @@ button.slip:hover, button.slip:focus-visible { background: rgba(214, 210, 200, 0
 .spon-also-k { margin: 0; font: 800 15px/1 var(--f-stencil); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ash); }
 .spon-also ul { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .spon-tag { display: inline-flex; align-items: center; gap: 9px; padding: 7px 12px 6px; color: var(--bg); background: url(/tex/paper.svg) 0 0 / 420px, var(--paper); font-stretch: 68%; font-weight: 900; font-size: 19px; line-height: 1; text-transform: uppercase; transform: rotate(var(--tilt, 0deg)); }
-.spon-tag .spon-logo { width: 30px; aspect-ratio: 1; padding: 2px; background: none; box-shadow: none; }
-.spon-tag .spon-logo::after { display: none; }
+.spon-tag .spon-photo { width: 24px; }
 
-@media (min-width: 640px) {
-  .spon-board { --cols: 3; }
+/* ---------- hitungan hadiah: uang sponsor ikut jadi hadiah juara ---------- */
+.spon-math-wrap { margin-top: clamp(36px, 5vw, 64px); }
+.spon-math { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px clamp(18px, 3vw, 36px); padding: 18px clamp(16px, 3vw, 30px) 28px; color: var(--bg); background: url(/tex/paper.svg) 0 0 / 420px, #EFEBE1; transform: rotate(-0.4deg); }
+.spon-math .logo-ink { width: 52px; height: 52px; }
+.spon-math-head { margin: 0 0 12px; font: 800 14px/1 var(--f-stencil); letter-spacing: 0.14em; text-transform: uppercase; }
+.spon-math dl { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 12px 22px; margin: 0; }
+.spon-math dl > div { display: grid; align-content: start; gap: 5px; }
+.spon-math dt { font-size: 13px; font-weight: 600; line-height: 1.2; color: var(--ink-soft); }
+.spon-math dd { margin: 0; font: 800 22px/1 var(--f-stencil); letter-spacing: 0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.spon-math .is-spon dt { font-weight: 800; color: var(--bg); }
+.spon-math .is-spon dd { text-decoration: underline 3px var(--blood); text-underline-offset: 6px; }
+.spon-math .is-cut dd { color: var(--ink-soft); }
+.spon-math .is-total { padding-left: 22px; border-left: 2px dashed rgba(10, 10, 10, 0.45); }
+.spon-math .is-total dt { font: 800 13px/1.2 var(--f-stencil); letter-spacing: 0.12em; text-transform: uppercase; color: var(--bg); }
+.spon-math .is-total dd { font-size: 32px; color: var(--blood); }
+.spon-math-link { justify-self: end; font-weight: 700; font-size: 14px; color: var(--bg); white-space: nowrap; text-decoration: underline 2px var(--blood); text-underline-offset: 3px; }
+.spon-math-link::after { content: " \2192"; }
+.spon-math-link:hover { color: var(--blood); }
+
+@media (max-width: 1060px) {
+  .spon-math { grid-template-columns: auto minmax(0, 1fr); }
+  .spon-math-link { grid-column: 2; justify-self: start; }
+  .spon-math dl { grid-template-columns: repeat(2, auto); justify-content: start; gap: 14px 40px; }
+  .spon-math .is-total { padding-left: 0; border-left: 0; }
 }
-@media (min-width: 1000px) {
-  .spon-board { --cols: 4; }
+@media (max-width: 760px) {
+  .spon-lead { grid-template-columns: minmax(0, 1fr); gap: 38px; padding-inline: 0; }
+  .spon-lead::before { inset: -4% -6% 0; background: radial-gradient(ellipse 62% 36% at 50% 20%, rgba(255, 246, 226, 0.16), transparent 72%); }
+  .spon-lead-photo { width: min(78%, 300px); }
+  .spon-lead-stamp { right: -12px; bottom: 18px; font-size: 13px; }
+  .spon-lead-name { font-size: clamp(48px, 15vw, 88px); }
+  .spon-lead-name.is-long { font-size: clamp(36px, 10.5vw, 64px); }
+  .spon-cards > li { flex-basis: 100%; }
 }
-@media (max-width: 639px) {
-  .spon-wall > .is-receipt { order: 9; flex-basis: 100%; }
-  .spon-wall > .is-odd { flex-basis: 100%; }
-  .spon.is-wide, .is-odd .spon { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 0 14px; padding: 26px 14px 16px; }
-  .is-odd .spon .spon-logo { align-self: start; aspect-ratio: 1; }
-  .is-odd .spon .spon-name { margin-top: 0; }
-  .spon.is-lead .spon-name { font-size: clamp(26px, 8vw, 34px); }
-  .spon-stamp { font-size: 11px; padding: 5px 8px 4px; border-width: 4px; }
-  .spon-name { font-size: 21px; }
-  .spon-amount b { font-size: 19px; }
+@media (max-width: 560px) {
+  .spon-card { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 0 14px; padding: 26px 14px 16px; }
+  .spon-name, .spon-cards.is-solo .spon-name { font-size: clamp(26px, 8.4vw, 38px); }
+  .spon-name.is-long, .spon-cards.is-solo .spon-name.is-long { font-size: clamp(21px, 6.2vw, 28px); }
+  .spon-card .spon-kicker { margin-bottom: 8px; font-size: 11px; letter-spacing: 0.12em; }
+  .spon-amount b { font-size: 22px; }
+  .spon-math { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .spon-math .logo-ink { justify-self: center; }
+  .spon-math-head { padding-bottom: 10px; border-bottom: 2px dashed rgba(10, 10, 10, 0.45); text-align: center; }
+  .spon-math dl { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .spon-math dl > div { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 12px; }
+  .spon-math .is-total { margin-top: 2px; padding-top: 12px; border-top: 2px dashed rgba(10, 10, 10, 0.45); }
+  .spon-math-link { grid-column: auto; }
 }
 
 /* =====================================================================
@@ -1067,7 +1094,7 @@ button.slip:hover, button.slip:focus-visible { background: rgba(214, 210, 200, 0
 .dos-kicker { margin: 0; font: 800 clamp(22px, 3.2vw, 32px)/1 var(--f-stencil); letter-spacing: 0.08em; text-transform: uppercase; }
 .dos-bar { height: 30px; width: auto; color: var(--bg); }
 .dos-top { display: grid; grid-template-columns: minmax(150px, 240px) minmax(0, 1fr); gap: clamp(18px, 3.4vw, 34px); align-items: start; padding-top: 22px; }
-.dos-photo { position: relative; margin: 0; aspect-ratio: 4 / 5; transform: rotate(-1.4deg); box-shadow: 0 0 0 4px var(--paper), 0 0 0 5px rgba(10, 10, 10, 0.4); }
+.dos-photo { position: relative; margin: 0; aspect-ratio: 3 / 4; transform: rotate(-1.4deg); box-shadow: 0 0 0 4px var(--paper), 0 0 0 5px rgba(10, 10, 10, 0.4); }
 .dos-photo figcaption { position: absolute; left: 0; bottom: 0; z-index: 2; padding: 5px 8px 4px; background: var(--bg); color: var(--paper); font: 800 14px/1 var(--f-stencil); letter-spacing: 0.1em; }
 .dos-stamp { position: absolute; right: -16px; top: -14px; z-index: 3; padding: 6px 10px 5px; border-width: 5px; font-size: 15px; background: rgba(232, 226, 213, 0.78); }
 .dos-id { min-width: 0; }
@@ -1100,7 +1127,7 @@ button.slip:hover, button.slip:focus-visible { background: rgba(214, 210, 200, 0
 .ms-corner { display: grid; gap: 7px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
 button.ms-corner { cursor: pointer; }
 .ms-corner:last-child { text-align: right; }
-.ms-photo { position: relative; display: block; aspect-ratio: 4 / 5; box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px rgba(10, 10, 10, 0.4); transform: rotate(-1.2deg); transition: box-shadow 0.18s; }
+.ms-photo { position: relative; display: block; aspect-ratio: 3 / 4; box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px rgba(10, 10, 10, 0.4); transform: rotate(-1.2deg); transition: box-shadow 0.18s; }
 .ms-corner:last-child .ms-photo { transform: rotate(1.2deg); }
 button.ms-corner:hover .ms-photo { box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--blood); }
 button.ms-corner:hover .mug img { transform: scale(1.05); }
@@ -1284,6 +1311,7 @@ html.calm { scroll-behavior: auto; }
 .calm .stamp-slam, .calm .event-stamp { animation-name: stamp-fade; animation-duration: 0.3s; animation-timing-function: ease-out; }
 .calm .pod-winner::after { display: none; }
 .calm .spon-bar i { transform: none; transition: none; }
+.calm .spon-band-track { animation: none; }
 
 /* layar pembuka: gak ada pintu geser, cuma memudar */
 .calm .boot { transition: opacity 0.4s ease; }

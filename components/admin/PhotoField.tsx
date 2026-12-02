@@ -103,7 +103,7 @@ export default function PhotoField({ label, name, currentUrl, value, onChange, s
             ? `Foto baru: ${value.file.name}. Kesimpan waktu form ini disimpan.`
             : value.remove
               ? "Foto dihapus waktu form ini disimpan."
-              : hint ?? "JPG, PNG, WebP, atau GIF. Maksimal 5 MB."}
+              : hint ?? (shape === "portrait" ? "Paling pas foto berdiri 3:4. JPG, PNG, WebP, atau GIF, maksimal 5 MB." : "JPG, PNG, WebP, atau GIF. Maksimal 5 MB.")}
         </p>
         {error && <p className="field-err" id={id + "e"} role="alert">{error}</p>}
       </div>

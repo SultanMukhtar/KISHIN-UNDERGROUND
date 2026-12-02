@@ -17,7 +17,7 @@ import BettingBoard from "@/components/site/BettingBoard";
 import BetPanel from "@/components/site/BetPanel";
 import FightHistory from "@/components/site/FightHistory";
 import Podium from "@/components/site/Podium";
-import Sponsors from "@/components/site/Sponsors";
+import Sponsors, { SponsorBand } from "@/components/site/Sponsors";
 import Rules from "@/components/site/Rules";
 import FighterDossier from "@/components/site/FighterDossier";
 import MatchSheet, { type SheetData } from "@/components/site/MatchSheet";
@@ -269,6 +269,9 @@ export default function SpectatorPage() {
                 >
                   Sponsor
                 </SectionTitle>
+              </div>
+              <SponsorBand sponsors={sponsors} />
+              <div className="wrap">
                 <Sponsors sponsors={sponsors} prize={prize} />
               </div>
             </section>

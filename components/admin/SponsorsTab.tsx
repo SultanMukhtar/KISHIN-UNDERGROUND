@@ -78,7 +78,7 @@ export default function SponsorsTab({ data, reload, notify, confirm }: TabProps)
       body: "Langsung hilang dari halaman penonton.",
       points: [
         ...(s.amount > 0 ? [`Total hadiah turun ${yen(prize.total - after.total)}, jadi ${yen(after.total)}.`] : []),
-        ...(s.photo_url ? ["Logonya ikut dihapus dari storage."] : []),
+        ...(s.photo_url ? ["Fotonya ikut dihapus dari storage."] : []),
         "Gak bisa dibatalin.",
       ],
       confirmLabel: "Hapus sponsor",
@@ -118,7 +118,7 @@ export default function SponsorsTab({ data, reload, notify, confirm }: TabProps)
 
       <form className="card spon-form" onSubmit={add} noValidate>
         <h3>Tambah sponsor</h3>
-        {tournament && <p className="hint">Buat turnamen <strong>{tournament.name}</strong>. Nama, logo, dan jumlahnya tampil di bagian Sponsor halaman penonton.</p>}
+        {tournament && <p className="hint">Buat turnamen <strong>{tournament.name}</strong>. Nama, foto, dan jumlahnya tampil di bagian Sponsor halaman penonton.</p>}
         <div className="form-grid">
           <label className="f">Nama sponsor<input ref={nameRef} type="text" value={name} onChange={(e) => { setName(e.target.value); setAddErr(null); }} maxLength={60} autoComplete="off" /></label>
           <label className="f">Jumlah
@@ -129,7 +129,7 @@ export default function SponsorsTab({ data, reload, notify, confirm }: TabProps)
           {typed ? <>Hadiah juara nambah <b>{yen(gain)}</b> jadi {yen(prize.total + gain)}.</> : "Tulis 0 kalau sponsornya barang atau jasa. Jumlahnya gak ditampilkan."}
         </p>
         <div className="reg-row">
-          <PhotoField label="Logo (opsional)" name={name} value={logo} onChange={setLogo} shape="logo" disabled={busy} hint="Logo kotak atau foto. JPG, PNG, WebP, atau GIF, maksimal 5 MB." />
+          <PhotoField label="Foto (opsional)" name={name} value={logo} onChange={setLogo} disabled={busy} />
           <div className="reg-submit">
             <button className="btn" disabled={busy}>{busy ? "Menyimpan…" : "Tambah sponsor"}</button>
           </div>
@@ -173,7 +173,7 @@ export default function SponsorsTab({ data, reload, notify, confirm }: TabProps)
               const withPhoto = photo.file ? { photo_url: url } : photo.remove ? { photo_url: null } : {};
               const { error } = await sb().from("sponsors").update({ ...changes, ...withPhoto }).eq("id", editing.id);
               if (error) { await deletePhoto(url); return error.message; }
-              if (photo.file || photo.remove) await deletePhoto(editing.photo_url); // logo lama dibuang
+              if (photo.file || photo.remove) await deletePhoto(editing.photo_url); // foto lama dibuang
             } catch (err) {
               await deletePhoto(url);
               return (err as Error).message;
@@ -189,7 +189,7 @@ export default function SponsorsTab({ data, reload, notify, confirm }: TabProps)
   );
 }
 
-/** Popup edit sponsor: nama, jumlah, logo, dan hapus. onSave balikin pesan gagal, atau null kalau berhasil. */
+/** Popup edit sponsor: nama, jumlah, foto, dan hapus. onSave balikin pesan gagal, atau null kalau berhasil. */
 function EditSponsor({ sponsor, onSave, onClose, onRemove }: {
   sponsor: Sponsor;
   onSave: (c: Partial<Sponsor>, photo: PhotoChange) => Promise<string | null>;
@@ -231,7 +231,7 @@ function EditSponsor({ sponsor, onSave, onClose, onRemove }: {
         <label className="f">Jumlah<MoneyInput value={amount} onChange={setAmount} placeholder="0" /></label>
       </div>
       <div className="modal-photo">
-        <PhotoField label="Logo" name={name} currentUrl={sponsor.photo_url} value={logo} onChange={setLogo} shape="logo" disabled={busy} />
+        <PhotoField label="Foto" name={name} currentUrl={sponsor.photo_url} value={logo} onChange={setLogo} disabled={busy} />
       </div>
     </EditModal>
   );

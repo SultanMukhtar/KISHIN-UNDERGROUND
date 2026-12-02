@@ -130,11 +130,13 @@ img { max-width: 100%; }
 }
 
 .mug { position: relative; display: block; flex: none; overflow: hidden; background: var(--soot-2); }
-.mug-xs { width: 28px; height: 28px; }
-.mug-sm { width: 40px; height: 40px; }
-.mug-md { width: 64px; height: 64px; }
+/* foto fighter & sponsor selalu 3:4 (berdiri) */
+.mug-xs { width: 21px; height: 28px; }
+.mug-sm { width: 30px; height: 40px; }
+.mug-md { width: 48px; height: 64px; }
 .mug-lg, .mug-xl { width: 100%; height: 100%; }
-.mug img { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.75) brightness(1.06); }
+/* foto yang lebih panjang dari 3:4 dipotong bagian bawahnya dulu, biar kepala gak kepotong */
+.mug img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; filter: grayscale(1) contrast(1.75) brightness(1.06); }
 .mug::after {
   /* raster halftone */
   content: "";
@@ -472,8 +474,9 @@ img { max-width: 100%; }
 .poster-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-family: var(--f-stencil); font-weight: 800; text-transform: uppercase; }
 .poster-no { font-size: clamp(32px, 4vw, 46px); line-height: 1; letter-spacing: 0.02em; }
 .poster-round { font-size: 17px; letter-spacing: 0.08em; }
-.poster-photos { position: relative; aspect-ratio: 16 / 10; margin: 16px 0 10px; }
-.pp { position: absolute; margin: 0; width: 56%; height: 90%; }
+/* dua foto 3:4 yang saling tumpuk: lebar 56,25% × tinggi 90% dari bidang 6:5 */
+.poster-photos { position: relative; aspect-ratio: 6 / 5; margin: 16px 0 10px; }
+.pp { position: absolute; margin: 0; width: 56.25%; aspect-ratio: 3 / 4; }
 .pp .mug { box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px rgba(10, 10, 10, 0.35); }
 .pp-a { left: 0; top: 0; transform: rotate(-2.2deg); z-index: 2; }
 .pp-b { right: 0; bottom: 0; transform: rotate(1.8deg); z-index: 1; }
@@ -625,7 +628,7 @@ img { max-width: 100%; }
 .pod-3 { order: 3; }
 .pod-frame {
   position: relative;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 9 / 10;
   overflow: hidden;
   background:
     repeating-linear-gradient(to bottom, transparent 0 21px, rgba(214, 210, 200, 0.16) 21px 22px),
@@ -633,7 +636,8 @@ img { max-width: 100%; }
     var(--soot);
   border: 1px solid var(--line-2);
 }
-.pod-frame .mug { position: absolute; inset: 9% 12% 0; width: auto; height: auto; }
+/* foto 3:4 berdiri di dasar bingkai, di tengah */
+.pod-frame .mug { position: absolute; bottom: 0; left: 50%; width: auto; height: 91%; aspect-ratio: 3 / 4; translate: -50% 0; }
 .pod-1 .pod-frame { border-color: var(--bone); }
 .podium.is-pending .pod-frame { aspect-ratio: 16 / 7; }
 .podium.is-pending .pod-unknown { font-size: clamp(54px, 6vw, 84px); }
@@ -922,7 +926,6 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--blood); 
   .hero-tally > div { width: 100%; margin-right: 0; padding-right: 0; border-right: 0; border-bottom: 1px solid var(--line); justify-content: space-between; }
   .hero-tally > div:last-child { border-bottom: 0; }
   .poster { padding: 30px 16px 22px; }
-  .poster-photos { aspect-ratio: 4 / 3; }
   .poster-stamp { top: 62px; right: 4%; }
   .poster-stamp b { font-size: 34px; }
   .poster.is-done .poster-stamp { margin-left: -78px; min-width: 156px; }
