@@ -192,7 +192,7 @@ export default function SpectatorPage() {
     </section>
   );
 
-  // sponsor dipajang paling atas, sebelum Ring
+  // juara lalu sponsor dipajang paling atas, sebelum Ring
   const sponsorBlock = sponsors.length > 0 && (
     <section className="block block-sponsors" data-spy="sponsor" aria-labelledby="sponsor">
       <div className="wrap">
@@ -212,13 +212,12 @@ export default function SpectatorPage() {
 
   // urutan menu = urutan bagian di halaman (penanda menu aktif ngikutin urutan ini)
   const sections = [
+    { id: "juara", label: "Juara" },
     ...(sponsors.length ? [{ id: "sponsor", label: "Sponsor" }] : []),
     { id: "ring", label: "Ring" },
-    ...(decided ? [{ id: "juara", label: "Juara" }] : []),
     { id: "bracket", label: "Bracket" },
     { id: "taruhan", label: "Taruhan" },
     { id: "arsip", label: "Arsip" },
-    ...(!decided ? [{ id: "juara", label: "Juara" }] : []),
     { id: "aturan", label: "Aturan" },
   ];
 
@@ -246,11 +245,11 @@ export default function SpectatorPage() {
             </div>
           )}
 
+          {champions}
+
           {sponsorBlock}
 
           <RingSection matches={matches} byId={byId} poolOf={poolOf} total={total} loading={loading} />
-
-          {decided && champions}
 
           <section className="block block-bracket" data-spy="bracket" aria-labelledby="bracket">
             <div className="wrap">
@@ -278,8 +277,6 @@ export default function SpectatorPage() {
               <FightHistory records={records} loading={loading} currentTournamentId={tournament?.id ?? null} />
             </div>
           </section>
-
-          {!decided && champions}
 
           <section className="block block-rules" data-spy="aturan" aria-labelledby="aturan">
             <div className="wrap">
